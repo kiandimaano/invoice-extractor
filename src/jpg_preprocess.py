@@ -1,9 +1,6 @@
 import cv2
 import numpy as np
 
-import cv2
-import numpy as np
-
 def deskew(img: np.ndarray) -> np.ndarray:
     gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
     
@@ -37,18 +34,14 @@ def deskew(img: np.ndarray) -> np.ndarray:
 
 def denoise_and_binarize(img: np.ndarray) -> np.ndarray:
     gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
-    gray = cv2.fastNlMeansDenoising(gray, h=10)
+    gray = cv2.fastNlMeansDenoising(gray, h=5)
+    
+    # Apply CLAHE to improve contrast without destroying the image
     clahe = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(8, 8))
     contrast_enhanced = clahe.apply(gray)
 
-    return cv2.adaptiveThreshold(
-        contrast_enhanced, 
-        255, 
-        cv2.ADAPTIVE_THRESH_GAUSSIAN_C, 
-        cv2.THRESH_BINARY, 
-        51, 
-        5   
-    )
+    # Convert back to 3-channel BGR as required by PaddleOCR
+    return cv2.cvtColor(contrast_enhanced, cv2.COLOR_GRAY2BGR)
 
 def preprocess(img: np.ndarray) -> np.ndarray:
     return denoise_and_binarize(deskew(img))
