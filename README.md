@@ -9,11 +9,11 @@ This project extracts structured information from scanned medical receipt PDFs u
 ```mermaid
 flowchart TD
     A[PDF Receipts]
-    B["pdf_converter.py<br/>(Convert PDF pages to images)"]
-    C["jpg_preprocess.py<br/>(Deskew & image enhancement)"]
-    D["ocr_engine.py<br/>(PaddleOCR + merge OCR results)"]
-    E["llm_processor.py<br/>(Local LLM field extraction)"]
-    F["regex_cleaner.py<br/>(Regex validation + fuzzy correction)"]
+    B[pdf_converter.py]
+    C[jpg_preprocess.py]
+    D[ocr_engine.py]
+    E[llm_processor.py]
+    F[regex_cleaner.py]
     G[final_output.csv]
 
     A --> B
