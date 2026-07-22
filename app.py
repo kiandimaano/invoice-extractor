@@ -1,20 +1,18 @@
 import cv2
 import os
-import sys
 import glob
-
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 
 from src.pdf_converter import pdf_to_images
 from src.jpg_preprocess import preprocess
-from src.ocr_engine import InvoiceOCR 
+from src.ocr_engine import InvoiceOCR
+from src.llm_processor import clean_receipt_data_to_csv
 
 def run_test():
     print("Initializing PaddleOCR engine...")
     ocr_engine = InvoiceOCR(lang="en")
 
     # Look for PDF files in the data directory
-    pdf_files = glob.glob("../data/*.pdf")
+    pdf_files = glob.glob("data/*.pdf")
 
     if not pdf_files:
         print("No PDF files found in data folder")
@@ -68,10 +66,9 @@ def run_test():
             
             if extracted_lines:
                 print(f"OCR Success! Detected {len(extracted_lines)} lines of text.")
-                print("Sample output (first 5 lines):")
-                # Iterate through the returned list of (text, confidence, bounding_box)
-                for idx, (text, conf, box) in enumerate(extracted_lines[:5]):
-                    print(f"  Line {idx + 1}: '{text}' (Confidence: {conf:.2f})")
+
+                text_only_list = [text for text, conf, box in extracted_lines]
+                clean_receipt_data_to_csv(text_only_list, page_num=1, output_csv="final_output.csv")
             else:
                 print("OCR completed but no text was found on this page.")
         except Exception as e:
@@ -80,5 +77,4 @@ def run_test():
     print("\n" + "-"*40)
     print("Batch processing complete!")
 
-if __name__ == "__main__":
-    run_test()
+run_test()
