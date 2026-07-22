@@ -34,18 +34,20 @@ def deskew(img: np.ndarray) -> np.ndarray:
 def generate_image_variations(img: np.ndarray) -> List[np.ndarray]:
     """Generates three specific preprocessing variations for multipass OCR."""
     deskewed = deskew(img)
-    
     gray = cv2.cvtColor(deskewed, cv2.COLOR_BGR2GRAY)
-    clahe = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(8, 8))
-    contrast_enhanced = clahe.apply(gray)
-    var1 = cv2.cvtColor(contrast_enhanced, cv2.COLOR_GRAY2BGR)
-
-    # Variation 2: Heavy Denoise + Otsu's Binarization
-    denoised = cv2.fastNlMeansDenoising(gray, h=5)
-    _, binarized = cv2.threshold(denoised, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
-    var2 = cv2.cvtColor(binarized, cv2.COLOR_GRAY2BGR)
     
-    # Variation 3: Baseline Deskewed Image 
+    # Variation 1: CLAHE Contrast Enhancement
+    clahe = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(8, 8))
+    var1 = cv2.cvtColor(clahe.apply(gray), cv2.COLOR_GRAY2BGR)
+
+    # Variation 2: Sharpening Filter (enhances digits and faint characters)
+    kernel = np.array([[0, -1, 0], 
+                       [-1, 5, -1], 
+                       [0, -1, 0]])
+    sharpened = cv2.filter2D(gray, -1, kernel)
+    var2 = cv2.cvtColor(sharpened, cv2.COLOR_GRAY2BGR)
+    
+    # Variation 3: Original Deskewed Baseline
     var3 = deskewed
 
     return [var1, var2, var3]

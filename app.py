@@ -60,6 +60,12 @@ def run_test():
                 print(f"OCR Success! Detected {len(extracted_lines)} lines of high-confidence text.")
 
                 text_only_list = [text for text, conf, box in extracted_lines]
+
+                print("\n=== RAW OCR OUTPUT ===")
+                for line in text_only_list:
+                    print(line)
+                print("======================\n")
+
                 clean_receipt_data_to_csv(text_only_list, page_num=1, output_csv="final_output.csv")
             else:
                 print("OCR completed but no text was found on this page.")

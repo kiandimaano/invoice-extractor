@@ -21,7 +21,7 @@ def clean_receipt_data_to_csv(ocr_lines: list, page_num: int, output_csv: str = 
     1. The "Merged Word" Error: OCR often deletes spaces between words. If you see a long string of characters that contains multiple valid words, you MUST insert spaces (e.g., if you see "MEDICALCENTER", output "Medical Center").
     2. The "Fractured Word" Error: OCR sometimes inserts spaces in the middle of a word. If a name or word is broken incorrectly, merge it back together.
     3. The "Visual Typo" Error: OCR misreads shapes. Watch out for 'n' misread as 'u', '5' misread as 'S', or random letters appended to the ends of names. Fix these to form common, valid names and words.
-    4. Format Cleanup: Convert all names and hospitals to Title Case. Add proper spacing after punctuation (e.g., "April26,2024" should be "April 26, 2024").
+    4. Format Cleanup: Convert all names and hospitals to Title Case. Add proper spacing for dates (e.g., "MonthDD,YYYY" should be "Month DD, YYYY").
 
     Extract the corrected information into a strict JSON object. If a field is not found, use "".
 
@@ -30,7 +30,7 @@ def clean_receipt_data_to_csv(ocr_lines: list, page_num: int, output_csv: str = 
     - "doctor_name": The name of the physician.
     - "prc_license": The full PRC License string including text.
     - "hospital": ONLY the name of the medical facility in Title Case. Do NOT include the address.
-    - "date": The date of the receipt.
+    - "date": The date of the receipt. Fix typos in the month name (e.g., "Augus" becomes "August").
     - "patient_name": The name of the patient (Remove prefixes like "Patient ").
     - "total_amount_php": The total amount billed (numbers only).
     - "signature": "Yes" if there is a mention of a signature or sign, otherwise "No".
