@@ -39,7 +39,7 @@ class InvoiceOCR:
         )
 
     def extract_lines(self, img: np.ndarray) -> List[Tuple[str, float, list]]:
-        """Original single-pass extraction method[cite: 3]."""
+        """Original single-pass extraction method"""
         result = self.ocr.ocr(img, cls=True)
         lines = []
 
