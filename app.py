@@ -36,41 +36,45 @@ def run_test():
         first_page = images[0]
 
         print(f"Success! Converted {len(images)} page(s).")
-        print(f"Array Data Type: {type(first_page)}")
-        print(f"Image Shape (Height, Width, Channels): {first_page.shape}")
-
-        base_name = os.path.basename(test_pdf).replace(".pdf", "")
+        print(f"Success! Converted {len(images)} page(s).")
         
-        print("Generating multiple image variations for multipass OCR...")
-        try:
-            image_passes = generate_image_variations(first_page)
-            print(f"Generated {len(image_passes)} variations successfully!")
-            
-            cv2.imwrite(f"{base_name}_cleaned_primary.jpg", image_passes[0])
-            
-        except Exception as e:
-            print(f"Preprocessing failed for {test_pdf} with error: {e}")
-            continue
-        
-        print("\nTesting Multipass OCR Engine...")
-        try:
-            extracted_lines = ocr_engine.multipass_extract(image_passes)
-            
-            if extracted_lines:
-                print(f"OCR Success! Detected {len(extracted_lines)} lines of high-confidence text.")
+        for page_index, page_image in enumerate(images, start=1):
+            print(f"\n--- Processing Page {page_index} ---")
+            print(f"Array Data Type: {type(page_image)}")
+            print(f"Image Shape (Height, Width, Channels): {page_image.shape}")
 
-                text_only_list = [text for text, conf, box in extracted_lines]
+            base_name = os.path.basename(test_pdf).replace(".pdf", "")
+            
+            print("Generating multiple image variations for multipass OCR...")
+            try:
+                image_passes = generate_image_variations(page_image)
+                print(f"Generated {len(image_passes)} variations successfully!")
+                
+                cv2.imwrite(f"{base_name}_page_{page_index}_cleaned_primary.jpg", image_passes[0])
+                
+            except Exception as e:
+                print(f"Preprocessing failed for page {page_index} of {test_pdf} with error: {e}")
+                continue
+            
+            print("\nTesting Multipass OCR Engine...")
+            try:
+                extracted_lines = ocr_engine.multipass_extract(image_passes)
+                
+                if extracted_lines:
+                    print(f"OCR Success! Detected {len(extracted_lines)} lines of high-confidence text.")
 
-                print("\n=== RAW OCR OUTPUT ===")
-                for line in text_only_list:
-                    print(line)
-                print("======================\n")
+                    text_only_list = [text for text, conf, box in extracted_lines]
 
-                clean_receipt_data_to_csv(text_only_list, page_num=1, output_csv="final_output.csv")
-            else:
-                print("OCR completed but no text was found on this page.")
-        except Exception as e:
-            print(f"OCR extraction failed for {test_pdf} with error: {e}")
+                    print("\n=== RAW OCR OUTPUT ===")
+                    for line in text_only_list:
+                        print(line)
+                    print("======================\n")
+                    
+                    clean_receipt_data_to_csv(text_only_list, page_num=page_index, output_csv="final_output.csv")
+                else:
+                    print(f"OCR completed but no text was found on page {page_index}.")
+            except Exception as e:
+                print(f"OCR extraction failed for page {page_index} of {test_pdf} with error: {e}")
             
     print("\n" + "-"*40)
     print("Batch processing complete!")

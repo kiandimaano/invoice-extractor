@@ -1,0 +1,6 @@
+Page,Receipt No.,Doctor Name,PRC License,Hospital,Date,Patient Name,Total Amount (PHP),Signature
+1,OR-65116,Dr. Graciano Lopez Jaena,PRC Lic. No. 00010,Quirino Memorial Medical Center,"August 25, 2024",Natividad Soriano Reyes,3000,Yes
+1,,Dr. Juan Luna,,Cardinal Santos Medical Center,,Alejandro Cruz III,12500,Yes
+1,OR-73197,Dr. Gabriela Silang,PRC Lic. No. 00008,University of Santo Tomas Hospital,"June 14, 2024",Teresita Manalo Lim,290000,No
+1,OR-32408,Dr. Melchora Aquino,PRC Lic. No. 00004,Philippine General Hospital,"May 01, 2024",Ligaya Fernandez,1150,No
+1,OR-70675,Dr. Emilio Aguinaldo,PRC Lic. No. 00005,Cardinal Santos Medical Center,"April 30, 2024",Bernardo Q. Tolentino,2050,Yes

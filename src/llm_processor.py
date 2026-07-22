@@ -22,6 +22,7 @@ def clean_receipt_data_to_csv(ocr_lines: list, page_num: int, output_csv: str = 
     2. The "Fractured Word" Error: OCR sometimes inserts spaces in the middle of a word. If a name or word is broken incorrectly, merge it back together.
     3. The "Visual Typo" Error: OCR misreads shapes. Watch out for 'n' misread as 'u', '5' misread as 'S', or random letters appended to the ends of names. Fix these to form common, valid names and words.
     4. Format Cleanup: Convert all names and hospitals to Title Case. Add proper spacing for dates (e.g., "MonthDD,YYYY" should be "Month DD, YYYY").
+    5. Signature Detection: Signatures are handwritten and rarely read correctly by OCR. They often appear as random clusters of symbols (e.g., "~~~", "_/.", "---", "J.D.", ".,/"), isolated cursive remnants, or gibberish text near the bottom of the document or near the doctor's name.
 
     Extract the corrected information into a strict JSON object. If a field is not found, use "".
 
@@ -33,7 +34,7 @@ def clean_receipt_data_to_csv(ocr_lines: list, page_num: int, output_csv: str = 
     - "date": The date of the receipt. Fix typos in the month name (e.g., "Augus" becomes "August").
     - "patient_name": The name of the patient (Remove prefixes like "Patient ").
     - "total_amount_php": The total amount billed (numbers only).
-    - "signature": "Yes" if there is a mention of a signature or sign, otherwise "No".
+    - "signature": "Yes" if you detect the word "signature", "sign", OR if you detect random gibberish, stray letters, or clustered symbols (e.g., "~~", "_/", "///") typically representing a handwritten signature. Otherwise, "No".
 
     Raw OCR Text:
     {raw_text}
@@ -43,7 +44,7 @@ def clean_receipt_data_to_csv(ocr_lines: list, page_num: int, output_csv: str = 
 
     try:
         response = ollama.chat(
-            model='phi3',
+            model='qwen2.5:7b',
             messages=[{'role': 'user', 'content': prompt}],
             format='json',
             options={'temperature': 0.1}
