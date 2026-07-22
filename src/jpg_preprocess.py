@@ -1,11 +1,11 @@
 import cv2
 import numpy as np
+from typing import List
 
 def deskew(img: np.ndarray) -> np.ndarray:
+    # Retaining original deskewing logic
     gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
-    
     edges = cv2.Canny(gray, 50, 150, apertureSize=3)
-    
     lines = cv2.HoughLinesP(edges, 1, np.pi/180, 100, minLineLength=100, maxLineGap=10)
     
     if lines is None:
@@ -23,7 +23,6 @@ def deskew(img: np.ndarray) -> np.ndarray:
         return img
         
     median_angle = np.median(angles)
-    
     (h, w) = img.shape[:2]
     center = (w // 2, h // 2)
     matrix = cv2.getRotationMatrix2D(center, median_angle, 1.0)
@@ -32,16 +31,21 @@ def deskew(img: np.ndarray) -> np.ndarray:
                            flags=cv2.INTER_CUBIC,
                            borderMode=cv2.BORDER_REPLICATE)
 
-def denoise_and_binarize(img: np.ndarray) -> np.ndarray:
-    gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
-    gray = cv2.fastNlMeansDenoising(gray, h=5)
+def generate_image_variations(img: np.ndarray) -> List[np.ndarray]:
+    """Generates three specific preprocessing variations for multipass OCR."""
+    deskewed = deskew(img)
     
-    # Apply CLAHE to improve contrast without destroying the image
+    gray = cv2.cvtColor(deskewed, cv2.COLOR_BGR2GRAY)
     clahe = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(8, 8))
     contrast_enhanced = clahe.apply(gray)
+    var1 = cv2.cvtColor(contrast_enhanced, cv2.COLOR_GRAY2BGR)
 
-    # Convert back to 3-channel BGR as required by PaddleOCR
-    return cv2.cvtColor(contrast_enhanced, cv2.COLOR_GRAY2BGR)
+    # Variation 2: Heavy Denoise + Otsu's Binarization
+    denoised = cv2.fastNlMeansDenoising(gray, h=5)
+    _, binarized = cv2.threshold(denoised, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
+    var2 = cv2.cvtColor(binarized, cv2.COLOR_GRAY2BGR)
+    
+    # Variation 3: Baseline Deskewed Image 
+    var3 = deskewed
 
-def preprocess(img: np.ndarray) -> np.ndarray:
-    return denoise_and_binarize(deskew(img))
+    return [var1, var2, var3]

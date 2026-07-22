@@ -3,7 +3,7 @@ import os
 import glob
 
 from src.pdf_converter import pdf_to_images
-from src.jpg_preprocess import preprocess
+from src.jpg_preprocess import generate_image_variations
 from src.ocr_engine import InvoiceOCR
 from src.llm_processor import clean_receipt_data_to_csv
 
@@ -11,7 +11,6 @@ def run_test():
     print("Initializing PaddleOCR engine...")
     ocr_engine = InvoiceOCR(lang="en")
 
-    # Look for PDF files in the data directory
     pdf_files = glob.glob("data/*.pdf")
 
     if not pdf_files:
@@ -20,7 +19,6 @@ def run_test():
     
     print(f"Found {len(pdf_files)} PDF(s). Starting batch test...\n" + "-"*40)
 
-    # Iterate through all discovered PDF files
     for test_pdf in pdf_files:
         print(f"\nTesting file: {test_pdf}")
 
@@ -29,43 +27,37 @@ def run_test():
             images = pdf_to_images(test_pdf, dpi=300)
         except Exception as e:
             print(f"Conversion failed for {test_pdf} with error: {e}")
-            continue # Skip to the next file if this one fails
+            continue
 
         if not images:
             print(f"Error: The function returned an empty list for {test_pdf}")
             continue
 
-        # Grab the first page for testing
         first_page = images[0]
-        
-        # Print out the technical matrix details to confirm it is OpenCV-ready
+
         print(f"Success! Converted {len(images)} page(s).")
         print(f"Array Data Type: {type(first_page)}")
         print(f"Image Shape (Height, Width, Channels): {first_page.shape}")
 
         base_name = os.path.basename(test_pdf).replace(".pdf", "")
         
-        print("Running OpenCV cleanup and deskewing...")
+        print("Generating multiple image variations for multipass OCR...")
         try:
-            # Pass the first page into the preprocess function
-            cleaned_page = preprocess(first_page)
-            print("Preprocessing complete!")
+            image_passes = generate_image_variations(first_page)
+            print(f"Generated {len(image_passes)} variations successfully!")
+            
+            cv2.imwrite(f"{base_name}_cleaned_primary.jpg", image_passes[0])
+            
         except Exception as e:
             print(f"Preprocessing failed for {test_pdf} with error: {e}")
             continue
         
-        # Save the cleaned image
-        cleaned_name = f"{base_name}_cleaned_test.jpg"
-        cv2.imwrite(cleaned_name, cleaned_page)
-        print(f"💾 Saved the CLEANED page as: '{cleaned_name}'")
-        
-        print("\nTesting OCR Engine on cleaned page...")
+        print("\nTesting Multipass OCR Engine...")
         try:
-            # Extract lines from the preprocessed image using InvoiceOCR
-            extracted_lines = ocr_engine.extract_lines(cleaned_page)
+            extracted_lines = ocr_engine.multipass_extract(image_passes)
             
             if extracted_lines:
-                print(f"OCR Success! Detected {len(extracted_lines)} lines of text.")
+                print(f"OCR Success! Detected {len(extracted_lines)} lines of high-confidence text.")
 
                 text_only_list = [text for text, conf, box in extracted_lines]
                 clean_receipt_data_to_csv(text_only_list, page_num=1, output_csv="final_output.csv")

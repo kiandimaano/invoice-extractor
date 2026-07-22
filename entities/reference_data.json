@@ -1,0 +1,23 @@
+{
+    "hospitals": [
+        "Quirino Memorial Medical Center",
+        "Ospital ng Maynila Medical Center",
+        "University of Santo Tomas Hospital",
+        "Philippine General Hospital",
+        "Cardinal Santos Medical Center"
+    ],
+    "doctor_names": [
+        "Dr. Graciano Lopez Jaena",
+        "Dr. Juan Luna",
+        "Dr. Gabriela Silang",
+        "Dr. Melchora Aquino",
+        "Dr. Emilio Aguinaldo"
+    ],
+    "patient_names": [
+        "Natividad Soriano Reyes",
+        "Alejandro Cruz III",
+        "Teresita Manalo Lim",
+        "Ligaya Fernandez",
+        "Bernardo Q. Tolentino"
+    ]
+}
