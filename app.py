@@ -70,7 +70,7 @@ def run_test():
                         print(line)
                     print("======================\n")
                     
-                    clean_receipt_data_to_csv(text_only_list, page_num=page_index, output_csv="final_output.csv")
+                    clean_receipt_data_to_csv(text_only_list, page_num=page_index, output_csv=" Invoice_Extract.csv")
                 else:
                     print(f"OCR completed but no text was found on page {page_index}.")
             except Exception as e:

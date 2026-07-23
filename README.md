@@ -46,7 +46,7 @@ flowchart TD
 5. `ocr_engine.py` extracts text using PaddleOCR.
 6. `llm_processor.py` prompts a local LLM to extract receipt fields.
 7. `regex_cleaner.py` validates and corrects extracted entities.
-8. Cleaned records are appended to `final_output.csv`.
+8. Cleaned records are appended to `Invoice_Extract.csv`.
 
 ## Dependencies
 
